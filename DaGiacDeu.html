@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Ứng dụng Đa giác Đều Biến thiên</title>
+    <style>
+        body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; background: #f0f2f5; }
+        canvas { background: white; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-top: 20px; }
+        .controls { background: white; padding: 20px; border-radius: 8px; margin-top: 20px; display: grid; gap: 10px; width: 300px; }
+        label { display: flex; justify-content: space-between; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <h2>Đa giác Đều Linh hoạt</h2>
+
+    <canvas id="polygonCanvas" width="400" height="400"></canvas>
+
+    <div class="controls">
+        <label>Số cạnh: <span id="sidesVal">6</span></label>
+        <input type="range" id="sides" min="3" max="20" value="6">
+        
+        <label>Xoay (độ): <span id="rotateVal">0</span>°</label>
+        <input type="range" id="rotate" min="0" max="360" value="0">
+    </div>
+
+    <script>
+        const canvas = document.getElementById('polygonCanvas');
+        const ctx = canvas.getContext('2d');
+        const sidesInput = document.getElementById('sides');
+        const rotateInput = document.getElementById('rotate');
+        const sidesVal = document.getElementById('sidesVal');
+        const rotateVal = document.getElementById('rotateVal');
+
+        function drawPolygon() {
+            const sides = parseInt(sidesInput.value);
+            const rotation = parseInt(rotateInput.value) * (Math.PI / 180); // Chuyển sang radian
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const radius = 150;
+
+            // Cập nhật text hiển thị
+            sidesVal.innerText = sides;
+            rotateVal.innerText = rotateInput.value;
+
+            // Xóa canvas cũ
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            ctx.beginPath();
+            ctx.strokeStyle = '#007bff';
+            ctx.lineWidth = 3;
+            ctx.fillStyle = 'rgba(0, 123, 255, 0.1)';
+
+            for (let i = 0; i < sides; i++) {
+                // Tính toán góc cho từng đỉnh, cộng thêm góc xoay
+                const angle = (i * 2 * Math.PI / sides) + rotation;
+                const x = centerX + radius * Math.cos(angle);
+                const y = centerY + radius * Math.sin(angle);
+
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+
+            ctx.closePath();
+            ctx.stroke();
+            ctx.fill();
+        }
+
+        // Lắng nghe sự thay đổi
+        sidesInput.addEventListener('input', drawPolygon);
+        rotateInput.addEventListener('input', drawPolygon);
+
+        // Vẽ lần đầu
+        drawPolygon();
+    </script>
+</body>
+</html>
